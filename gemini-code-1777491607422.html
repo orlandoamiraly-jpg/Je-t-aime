@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Animation Cœur Magique</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+        }
+
+        /* Le personnage style "Doodle" */
+        #character {
+            font-size: 60px;
+            position: absolute;
+            left: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+
+        #character:active {
+            transform: translateY(-50%) scale(0.9);
+        }
+
+        .heart-particle {
+            position: absolute;
+            color: #ff2e63;
+            font-size: 22px;
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            filter: drop-shadow(0 0 5px rgba(255, 46, 99, 0.5));
+        }
+
+        /* Animation de battement */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-beat {
+            animation: heartbeat 1.2s infinite;
+        }
+
+        #message {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #ff2e63;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="character">👦 <span style="font-size: 20px; color: white; display: block;">Cliquez-moi !</span></div>
+    <div id="heart-container"></div>
+    <h1 id="message">I Love You</h1>
+</div>
+
+<script>
+    const container = document.getElementById('heart-container');
+    const character = document.getElementById('character');
+    const message = document.getElementById('message');
+
+    // On définit les positions relatives du cœur
+    // Formule mathématique simplifiée pour un cœur
+    const heartPattern = [];
+    for (let t = 0; t <= Math.PI * 2; t += 0.15) {
+        // Équation paramétrique du cœur
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        
+        // On ajuste l'échelle et la position centrale
+        heartPattern.push({
+            x: x * 12 + 450, 
+            y: y * 12 + 200
+        });
+    }
+
+    let isAnimating = false;
+
+    character.addEventListener('click', () => {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        // Réinitialisation
+        container.innerHTML = '';
+        message.style.opacity = '0';
+
+        heartPattern.forEach((pos, index) => {
+            setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.className = 'heart-particle';
+                
+                // Départ depuis la main du perso
+                heart.style.left = '110px';
+                heart.style.top = '50%';
+                
+                container.appendChild(heart);
+
+                // Animation vers la cible
+                setTimeout(() => {
+                    heart.style.opacity = '1';
+                    heart.style.left = pos.x + 'px';
+                    heart.style.top = pos.y + 'px';
+                }, 20);
+
+            }, index * 40); // Effet de tir rapide
+        });
+
+        // Une fois terminé, on déclenche le battement et le message
+        setTimeout(() => {
+            container.classList.add('heart-beat');
+            message.style.opacity = '1';
+            isAnimating = false;
+        }, heartPattern.length * 40 + 800);
+    });
+</script>
+
+</body>
+</html>
